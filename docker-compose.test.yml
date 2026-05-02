@@ -1,0 +1,24 @@
+
+version: "3.9"
+
+services:
+
+  tests:
+    build:
+      context: .
+      dockerfile: docker/test/Dockerfile
+      args:
+        INSTALL_TEST: "true"
+    depends_on:
+      - api
+      - postgres
+      - kafka
+    environment:
+      DATABASE_URL: postgresql://fraud:fraud@postgres:5432/fraud_db
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      ENV: testing
+    command: >
+      sh -c "
+      sleep 10 &&
+      pytest -v --maxfail=1 --disable-warnings
+      "

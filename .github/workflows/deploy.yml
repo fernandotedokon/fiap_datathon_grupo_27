@@ -1,0 +1,35 @@
+name: Deploy Fraud API
+
+on:
+  workflow_run:
+    workflows: ["ML Training Pipeline"]
+    types:
+      - completed
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: |
+          docker build -t fraud-api:latest -f docker/api/Dockerfile .
+
+      - name: Run tests on container
+        run: |
+          docker run fraud-api:latest pytest tests/
+
+      - name: Deploy to server (example SSH)
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_IP }}
+          username: ubuntu
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            docker pull fraud-api:latest
+            docker stop fraud-api || true
+            docker rm fraud-api || true
+            docker run -d -p 8000:8000 fraud-api:latest

@@ -1,0 +1,33 @@
+name: Fraud Detection CI
+
+on:
+  pull_request:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: 3.10
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements-api.txt
+          pip install pytest flake8 black
+
+      - name: Code quality check
+        run: |
+          black . --check
+          flake8 .
+
+      - name: Run unit tests
+        run: |
+          pytest tests/

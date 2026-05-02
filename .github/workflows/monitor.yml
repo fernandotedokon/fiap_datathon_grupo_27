@@ -1,0 +1,22 @@
+name: Model Monitoring
+
+on:
+  schedule:
+    - cron: "0 * * * *" # hourly
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Run drift detection
+        run: |
+          python ml/monitoring/drift_detection.py
+
+      - name: Check performance
+        run: |
+          python ml/monitoring/evaluate_live.py
+
+      - name: Trigger retrain if needed
+        run: |
+          python ml/monitoring/retrain_trigger.py
