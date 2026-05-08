@@ -1,8 +1,10 @@
 name: Model Monitoring
 
 on:
-  schedule:
-    - cron: "0 * * * *" # hourly
+  workflow_dispatch:
+#on:
+#  schedule:
+#    - cron: "0 * * * *" # hourly
 
 jobs:
   monitor:
